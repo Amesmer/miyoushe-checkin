@@ -544,7 +544,10 @@ async function runCheckin({ accountId, games } = {}) {
     for (const account of targets) {
       await refreshCookie(account, state.device)
       const results = await checkinAccount(account, state.device, gameKeys)
-      account.lastCheckin = { at: new Date().toISOString(), results }
+      // 全部跳过（例如只签了某个没绑定角色的游戏）不算一次真实签到，不覆盖上次记录
+      if (results.some((item) => item.status !== 'skipped')) {
+        account.lastCheckin = { at: new Date().toISOString(), results }
+      }
       output.push({ account: publicAccount(account), results })
       await sleep(800)
     }
