@@ -45,6 +45,7 @@ const GAMES = {
   honkai3rd: { name: '崩坏3', gameBiz: 'bh3_cn', actId: 'e202306201626331', api: TAKUMI_API, signgame: 'bh3' },
   tears: { name: '未定事件簿', gameBiz: 'nxx_cn', actId: 'e202202251749321', api: TAKUMI_API, signgame: 'nxx' },
   honkai2: { name: '崩坏学园2', gameBiz: 'bh2_cn', actId: 'e202203291431091', api: TAKUMI_API, signgame: 'bh2' },
+  planet: { name: '星布谷地', gameBiz: 'hyg_cn', actId: 'e202611241658231', api: TAKUMI_API, signgame: 'hyg' },
 }
 
 for (const game of Object.values(GAMES)) {
@@ -53,6 +54,9 @@ for (const game of Object.values(GAMES)) {
   game.infoUrl = `${base}/info?lang=zh-cn`
   game.signUrl = `${base}/sign`
 }
+
+// 星布谷地的签到地址要求带 lang 参数，和其它游戏不同
+GAMES.planet.signUrl = `${GAMES.planet.api}/event/luna/hyg/sign?lang=zh-cn`
 
 const DEFAULT_GAMES = ['genshin', 'starrail', 'zzz']
 const CAPTCHA_RETCODE = 1034
@@ -782,7 +786,7 @@ export function apply(ctx) {
           games: {
             type: 'array',
             items: { type: 'string' },
-            description: '游戏 key：genshin / starrail / zzz / honkai3rd / tears / honkai2，省略则默认前三个',
+            description: '游戏 key：genshin / starrail / zzz / honkai3rd / tears / honkai2 / planet，省略则默认前三个',
           },
         },
         async (args) => {

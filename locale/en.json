@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "miHoYo check-in",
-    "description": "Sign in with the miHoYo app from the sidebar entry “miHoYo check-in”, then run daily community check-ins for Genshin Impact, Honkai: Star Rail and Zenless Zone Zero (optionally Honkai Impact 3rd, Tears of Themis and Honkai Gakuen 2) and read the result for every character. The login credentials stay on this machine in ~/.dsh/miyoushe-checkin/state.json and are never sent to a third party. The plugin also gives the agent three tools: miyoushe_accounts, miyoushe_login and miyoushe_checkin. Turning the plugin off removes the entry and the tools; the saved credential file remains until you delete it. Check-ins use the official miHoYo endpoints; when a captcha appears, sign in once manually in the miHoYo app."
+    "description": "Sign in with the miHoYo app from the sidebar entry “miHoYo check-in”, then run daily community check-ins for Genshin Impact, Honkai: Star Rail and Zenless Zone Zero (optionally Honkai Impact 3rd, Tears of Themis, Honkai Gakuen 2 and Petit Planet) and read the result for every character. The login credentials stay on this machine in ~/.dsh/miyoushe-checkin/state.json and are never sent to a third party. The plugin also gives the agent three tools: miyoushe_accounts, miyoushe_login and miyoushe_checkin. Turning the plugin off removes the entry and the tools; the saved credential file remains until you delete it. Check-ins use the official miHoYo endpoints; when a captcha appears, sign in once manually in the miHoYo app."
   }
 }

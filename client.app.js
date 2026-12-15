@@ -10,6 +10,7 @@ const GAMES = [
   { key: 'honkai3rd', label: '崩坏3' },
   { key: 'tears', label: '未定事件簿' },
   { key: 'honkai2', label: '崩坏学园2' },
+  { key: 'planet', label: '星布谷地' },
 ]
 const DEFAULT_GAMES = ['genshin', 'starrail', 'zzz']
 
