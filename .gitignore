@@ -1,0 +1,15 @@
+# 构建产物与本地临时文件
+dist/
+node_modules/
+*.zip
+*.tgz
+
+# 本地运行数据（凭证、日志）绝不入库
+state.json
+*.log
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

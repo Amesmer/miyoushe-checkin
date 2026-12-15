@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "米游社签到",
+    "description": "在侧边栏「米游社签到」里用米游社 APP 扫码登录账号，然后一键执行原神、崩坏：星穹铁道、绝区零（可选崩坏3、未定事件簿、崩坏学园2）的游戏社区每日签到，并查看每个角色的签到结果。登录凭证只保存在本机 DSH 数据目录（~/.dsh/miyoushe-checkin/state.json），不会上传到任何第三方；插件同时给 Agent 提供 miyoushe_accounts、miyoushe_login、miyoushe_checkin 三个工具。关闭插件后不再保留签到入口与工具，已保存的凭证文件需要手动删除。签到依赖米游社官方接口，遇到人机验证时需要在米游社 APP 里手动签到一次。"
+  }
+}
