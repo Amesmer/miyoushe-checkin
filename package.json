@@ -1,6 +1,6 @@
 {
   "name": "@local/miyoushe-checkin",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "description": "米游社扫码登录与每日游戏社区签到",

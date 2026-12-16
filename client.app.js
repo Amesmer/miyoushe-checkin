@@ -423,6 +423,7 @@ function CheckinPage() {
       const data = await api.get('/state')
       setAccounts(data.accounts || [])
       setBusy(Boolean(data.busy))
+      if (Array.isArray(data.games) && data.games.length) setGames(data.games)
       if (data.schedule) setSchedule(data.schedule)
       setError('')
     } catch (err) {
@@ -519,7 +520,13 @@ function CheckinPage() {
   )
 
   const toggleGame = (key) => {
-    setGames((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]))
+    const next = games.includes(key) ? games.filter((item) => item !== key) : [...games, key]
+    if (!next.length) return
+    setGames(next)
+    api.post('/games', { games: next }).catch((err) => {
+      setError(err.message)
+      load()
+    })
   }
 
   const patchSchedule = React.useCallback(

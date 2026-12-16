@@ -248,6 +248,7 @@ async function load() {
       os: raw.device?.os || DEVICE_PRESET.os,
     },
     accounts: Array.isArray(raw.accounts) ? raw.accounts : [],
+    games: normalizeGames(raw.games),
     schedule: {
       enable: Boolean(raw.schedule?.enable),
       time: normalizeTime(raw.schedule?.time),
@@ -273,6 +274,13 @@ function normalizeJitter(value) {
   return Math.min(Math.max(Math.round(number), 0), 180)
 }
 
+/** 面板里勾选的游戏：过滤未知 key，空集合或非法值回落默认三款。 */
+function normalizeGames(value) {
+  if (!Array.isArray(value)) return [...DEFAULT_GAMES]
+  const picked = value.filter((key) => typeof key === 'string' && GAMES[key])
+  return picked.length ? [...new Set(picked)] : [...DEFAULT_GAMES]
+}
+
 function publicSchedule(schedule) {
   return {
     enable: schedule.enable,
@@ -283,14 +291,29 @@ function publicSchedule(schedule) {
   }
 }
 
+let saveChain = Promise.resolve()
+
 async function save() {
+  // 串行化写入，避免两次保存同时改同一个临时文件
+  saveChain = saveChain.then(writeState, writeState)
+  return saveChain
+}
+
+async function writeState() {
   if (!cache) return
   const dir = dataDir()
   await fs.mkdir(dir, { recursive: true })
   const file = path.join(dir, 'state.json')
+  const payload = JSON.stringify(cache, null, 2)
   const tmp = `${file}.${process.pid}.tmp`
-  await fs.writeFile(tmp, JSON.stringify(cache, null, 2), { mode: 0o600 })
-  await fs.rename(tmp, file)
+  await fs.writeFile(tmp, payload, { mode: 0o600 })
+  try {
+    await fs.rename(tmp, file)
+  } catch {
+    // Windows 上偶尔 rename 失败（文件被占用或杀软扫描），退化为直接覆写
+    await fs.writeFile(file, payload, { mode: 0o600 })
+    await fs.rm(tmp, { force: true })
+  }
 }
 
 function publicAccount(account) {
@@ -537,7 +560,7 @@ async function runCheckin({ accountId, games } = {}) {
   if (!state.accounts.length) throw new Error('还没有登录任何米游社账号，请先扫码登录')
   const targets = accountId ? state.accounts.filter((account) => account.id === accountId) : state.accounts
   if (!targets.length) throw new Error('指定账号不存在')
-  const gameKeys = Array.isArray(games) && games.length ? games.filter((key) => GAMES[key]) : DEFAULT_GAMES
+  const gameKeys = normalizeGames(Array.isArray(games) && games.length ? games : state.games)
   runtime.busy = true
   const output = []
   try {
@@ -629,6 +652,13 @@ async function armSchedule() {
   }, delay)
 }
 
+async function updateGames(value) {
+  const state = await load()
+  state.games = normalizeGames(value)
+  await save()
+  return state.games
+}
+
 async function updateSchedule(patch) {
   const state = await load()
   if (patch.enable !== undefined) state.schedule.enable = Boolean(patch.enable)
@@ -671,7 +701,15 @@ async function handleHttp({ method, url, body }) {
   try {
     if (method === 'GET' && route === '/state') {
       const state = await load()
-      return json({ accounts: state.accounts.map(publicAccount), busy: runtime.busy, schedule: publicSchedule(state.schedule) })
+      return json({
+        accounts: state.accounts.map(publicAccount),
+        busy: runtime.busy,
+        games: state.games,
+        schedule: publicSchedule(state.schedule),
+      })
+    }
+    if (method === 'POST' && route === '/games') {
+      return json({ games: await updateGames(readJson(body).games) })
     }
     if (method === 'POST' && route === '/schedule') {
       return json({ schedule: await updateSchedule(readJson(body)) })
@@ -789,7 +827,7 @@ export function apply(ctx) {
           games: {
             type: 'array',
             items: { type: 'string' },
-            description: '游戏 key：genshin / starrail / zzz / honkai3rd / tears / honkai2 / planet，省略则默认前三个',
+            description: '游戏 key：genshin / starrail / zzz / honkai3rd / tears / honkai2 / planet；省略则使用面板里勾选的游戏（默认前三个）',
           },
         },
         async (args) => {
