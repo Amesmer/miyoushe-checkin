@@ -763,16 +763,20 @@ export function apply(ctx) {
     return () => stopSchedule()
   })
 
-  const state = ctx.get('webServer')
-  if (state) {
-    ctx.effect(() =>
-      state.register({
-        kind: 'prefix',
-        path: PREFIX,
-        handler: (req, res) => handleNodeRequest(req, res),
-      }),
+  // 面板的 HTTP 路由必须等待 webServer Service 就绪后再注册。webServer 是异步
+  // 初始化的，在 apply 阶段 `ctx.get('webServer')` 可能返回 undefined，那样
+  // 路由就永远不会注册（DSH 0.3.0-rc.3 起表现为此问题：面板 404、账号显示为空）。
+  ctx.inject(['webServer'], (webCtx) => {
+    webCtx.effect(
+      () =>
+        webCtx.webServer.register({
+          kind: 'prefix',
+          path: PREFIX,
+          handler: (req, res) => handleNodeRequest(req, res),
+        }),
+      'miyoushe-checkin: panel HTTP routes',
     )
-  }
+  })
 
   ctx.effect(() =>
     ctx.tools.register(
